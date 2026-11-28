@@ -13,9 +13,17 @@ now `cp310-abi3`, smoke-tested on cp310–cp315 (cibuildwheel 4.3.5, with
 abi3audit). The pure `py3-none-any` wheel stays, for every platform without a
 binary.
 
+### The seasonal MA(1) in its invertible form, as fue.c (BUG-0030)
+
+fue.c takes the invertible form of a seasonal MA(1) with |Θ| > 1 as it does
+the regular one (its steps [6] and [8]); the port did only the regular one.
+With the compiled engine `Model.fit` reported, and `write_pre` wrote, the
+non-invertible root; the pure-Python estimator refused the point. Both now
+give fue C's estimate. `flip=False` leaves the seasonal one as it is too.
+
 ### `cast_us_py(..., flip=False)`
 
-fue's cast takes the invertible form of a regular MA(1) with |θ| > 1 and of a
+fue's cast takes the invertible form of an MA(1) with |θ| > 1 and of a
 fixed-frequency MA with θ₂ < −1 before it builds the polynomial, as fue.c
 does. drvarma's ladder in C does not: it builds the polynomial from the
 parameters as they are and refuses the point. Its Python port, which casts

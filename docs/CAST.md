@@ -102,7 +102,7 @@ step [1]:
 | 3 | regular AR free coefficients, factor by factor |
 | 4 | seasonal AR free coefficients |
 | 5 | regular MA free coefficients (with the MA(1) \|θ\|>1 flip applied) |
-| 6 | seasonal MA free coefficients |
+| 6 | seasonal MA free coefficients (with the MA(1) \|Θ\|>1 flip applied) |
 | 7 | fixed-frequency AR: the free `coef2`, one per factor |
 | 8 | fixed-frequency MA: the free `coef2` (with the \|θ₂\|>1 flip) |
 | 9 | μ, if `estimate_mu` |
@@ -132,8 +132,9 @@ mirror of the C:
 seasonal, fixed-frequency) and μ, respecting the free/fixed flags: a fixed
 coefficient keeps its declared value and never reads from `x`.
 
-**[2] MA(1) invertibility flip.** A one-coefficient MA factor with |θ₁| > 1 is
-replaced by 1/θ₁. This is a **design decision with consequences**: the
+**[2] MA(1) invertibility flip.** A one-coefficient MA factor with |θ₁| > 1,
+regular or seasonal (fue.c's steps [6] and [8]), is replaced by 1/θ₁. Until
+BUG-0030 the port flipped only the regular one. This is a **design decision with consequences**: the
 optimiser is left *unconstrained* — it may wander outside the invertible region —
 and the cast maps the point back to the observationally equivalent invertible one.
 The likelihood surface therefore has a fold, which is the mechanism behind
@@ -226,7 +227,9 @@ What the cast guarantees to whatever evaluates the likelihood:
 * μ is the mean **of the differenced series**, not an intercept of the level —
   a distinction that has caused confusion outside this file and is worth
   restating: since `ifadf` is differencing, μ scales with `A_f(1)`;
-* every returned MA factor is invertible, by flips [2] and [4].
+* every first-order MA factor (regular or seasonal) and every fixed-frequency
+  MA factor is invertible, by flips [2] and [4]; an MA factor of order two or
+  more is returned as it is, as in fue.c.
 
 What it does not guarantee, and the failure modes:
 

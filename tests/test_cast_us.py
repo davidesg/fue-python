@@ -283,3 +283,15 @@ def test_cast_us_flip_changes_nothing_inside_the_invertible_region():
     np.testing.assert_array_equal(a[2], b[2])
     np.testing.assert_array_equal(a[3], b[3])
     np.testing.assert_array_equal(a[5], b[5])
+
+
+def test_cast_us_flips_the_seasonal_ma1_as_fue_c():
+    """BUG-0030: fue.c takes the invertible form of a seasonal MA(1) too (its
+    step [8]); flip=False keeps it as it is, as for the regular one."""
+    ts = TimeSeries(np.tile(_SFNY30, 2)[:48], freq=12, start=(1852, 1))
+    spec = build_est_spec(Model(ts, ma_s=[[0.5]]))
+    x = np.array([1.25])
+    _p, q, _phi, theta, _mu, _w, fault = cast_us_py(x, spec)
+    assert fault == 0 and q == 12
+    assert theta[11] == 1.0 / 1.25
+    assert cast_us_py(x, spec, flip=False)[3][11] == 1.25

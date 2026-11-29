@@ -261,7 +261,7 @@ def cast_us_py(x, est_spec, flip=True):
       3. AR regular  free coefs (factor by factor)
       4. AR seasonal free coefs
       5. MA regular  free coefs  (MA(1) |θ|>1 flip applied)
-      6. MA seasonal free coefs
+      6. MA seasonal free coefs  (MA(1) |Θ|>1 flip applied)
       7. AR fixed-freq free coef2 per factor
       8. MA fixed-freq free coef2 (|θ₂|>1 flip applied)
       9. mu  if estimate_mu
@@ -275,8 +275,8 @@ def cast_us_py(x, est_spec, flip=True):
     w         : ndarray (n_eff,)  differenced noise series (0-indexed)
     ifault    : 0 OK, 1 bad fixed-freq coef (coef2 ≥ 0)
 
-    flip : fue's rule (the default, as fue.c): a regular MA(1) with |θ| > 1,
-        and a fixed-frequency MA with θ₂ < −1, are replaced by their
+    flip : fue's rule (the default, as fue.c): a regular or seasonal MA(1)
+        with |θ| > 1, and a fixed-frequency MA with θ₂ < −1, are replaced by their
         reciprocals before the polynomial is built, so the likelihood is the
         same on both sides. ``flip=False`` builds the polynomial from x as it
         is. It is for callers whose C engine does not take the invertible
@@ -290,10 +290,14 @@ def cast_us_py(x, est_spec, flip=True):
     itv_omega, itv_delta, ar_est, ar_s_est, ma_est, ma_s_est, \
         ar_f_coefs, ma_f_coefs, mu = _reconstruct_params(model, x)
 
-    # [2] MA(1) invertibility flip: |θ₁| > 1 → invert (mirrors unscramble [6])
+    # [2] MA(1) invertibility flip: |θ₁| > 1 → invert, regular (mirrors
+    #     unscramble [6]) and seasonal (mirrors unscramble [8]; BUG-0030)
     for k, factor in enumerate(ma_est):
         if flip and len(factor) == 1 and abs(factor[0]) > 1.0:
             ma_est[k] = [1.0 / factor[0]]
+    for k, factor in enumerate(ma_s_est):
+        if flip and len(factor) == 1 and abs(factor[0]) > 1.0:
+            ma_s_est[k] = [1.0 / factor[0]]
 
     # [3] Fixed-freq AR → equivalent 2-lag regular factor [c1, c2]
     #     c1 = 2·cos(2π·freq/sper)·√(−c2),  c2 must be < 0
@@ -740,8 +744,8 @@ def normalize_ma_invertibility(model):
     representation, in place.
 
     The likelihood reflects a non-invertible MA to its invertible reciprocal
-    internally ([2] regular MA(1): |θ|>1 → 1/θ; [4] fixed-freq MA_f: coef<−1 →
-    1/coef), so the optimiser's raw x can sit on the non-invertible root while the
+    internally ([2] regular and seasonal MA(1): |θ|>1 → 1/θ; [4] fixed-freq
+    MA_f: coef<−1 → 1/coef), so the optimiser's raw x can sit on the non-invertible root while the
     fit is identical. This normalises the *reported* point estimate to the invertible
     root — matching the C engine's constrained-invertibility output — so params and
     everything written to .pre/.out are consistent. Likelihood-invariant.
@@ -786,7 +790,14 @@ def normalize_ma_invertibility(model):
             flipped.append(k)
         k += npos
 
-    _skip(model.ma_s, model.ma_s_free)
+    # Seasonal MA — the same for first-order factors (mirrors step [8]; BUG-0030).
+    for i, fac in enumerate(model.ma_s or []):
+        fl = model.ma_s_free[i] if model.ma_s_free and i < len(model.ma_s_free) else None
+        npos = sum(1 for j in range(len(fac)) if fl is None or fl[j])
+        if len(fac) == 1 and npos == 1 and abs(p[k]) > 1.0:
+            flipped.append(k)
+        k += npos
+
     k += sum(1 for ff in (model.ar_f or []) if ff.free)
 
     # Fixed-frequency MA_f — reflect coef < −1 (mirrors step [4]).

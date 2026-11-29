@@ -37,4 +37,5 @@ New report: `art-bug new` (or copy `TEMPLATE.md`).  Validate: `art-bug check`.  
 | [BUG-0027](BUG-0027-la-tabla-de-prevision-del-out-no-es-la-de-fuf.md) | fixed | high | report | La tabla de previsión del .out no es la de fuf — en niveles las variaciones y ERR salen ×100, los campos van pegados y las series anuales llenan columnas que no existen | 0.1.21 |
 | [BUG-0028](BUG-0028-la-pagina-html-de-prevision-multiplica-por-100-en-niveles.md) | fixed | medium | report_forecast | La página HTML de previsión multiplica por 100 las variaciones sea cual sea λ — en niveles el cambio sale cien veces mayor bajo una columna «(%)» | 0.1.22 |
 | [BUG-0029](BUG-0029-sin-rueda-para-python-3-15-se-instala-el-port.md) | fixed | high | packaging | Binary wheels stop at cp314; on CPython 3.15 pip and uv install the py3-none-any wheel and every estimate runs on the port | unreleased (after 0.1.22) |
+| [BUG-0030](BUG-0030-el-porte-no-invierte-el-ma1-estacional.md) | fixed | medium | cast | The port does not take the invertible form of a seasonal MA(1) with \|Θ\| > 1, which fue.c does | unreleased (after 0.1.22) |
 

@@ -1536,8 +1536,8 @@ def _fuf_section_forecast_table(lines, model, fr, residuals, ornsop):
     lines.append(borde)
     lines.append(" |       |       LEVEL        |              VARIATION              |         |")
     lines.append(" | DATE  +--------------------+-------------------------------------+   ERR   |")
-    lines.append(" |       |   VALUE   |  STD   | TRIMEST |  STD   |  ANUAL  |  STD   |         |")
-    lines.append(" |       |           |        |  /MONT  |        |         |        |         |")
+    lines.append(" |       |   VALUE   |  STD   | QUARTER |  STD   | ANNUAL  |  STD   |         |")
+    lines.append(" |       |           |        | /MONTH  |        |         |        |         |")
     lines.append(borde)
 
     # The last L+1 observations, with their residual

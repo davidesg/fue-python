@@ -5,6 +5,12 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The forecast table of the `.out` is headed in English, as fuf C
+
+`TRIMEST /MONT` and `ANUAL` in the head of the FORECAST REPORT of the `.out`
+are now `QUARTER /MONTH` and `ANNUAL`, with fuf, drtran, drvarma and drvec in
+C. The widths do not move; only those two lines of the head change.
+
 ### The report says ANNUAL and "Annual LRC (%)", as fuf now does
 
 The last two Spanish words of the report page, the head of the annual column

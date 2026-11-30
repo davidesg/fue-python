@@ -5,7 +5,7 @@ fuf writes for it (`<id>.tabla`): from `FORECAST REPORT:` to the closing
 border, cut from the `.out`. fuf fixed its table on 15-nov-2026 (its
 BUG-0001, BUG-0002 and BUG-0003, `engines/fuf/BUGS.md`, atsw-gui 9636562).
 
-- The fourteen cases of `engines/fuf/tests/golden`, from the inputs of
+- The fourteen cases of `engines/fuf/tests/golden` (the head as fuf writes it since 30-nov-2026, in English), from the inputs of
   `engines/fuf/tests/corpus`. Six of them (`CPI_USA_model.fuf`,
   `CPI_USA_model_AR.fuf`, `IPC_DE_model.fuf`, `IPC_DE_model_AR.fuf`,
   `IPC_ES_m01_ar1.fuf`, `IPC_FR_model.fuf`) carry a rescaling factor of 1

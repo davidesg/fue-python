@@ -5,6 +5,17 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The page of the forecast report, with fuf's rows and heads (BUG-0031)
+
+The HTML page (`write_forecast_report`, `fuf-py`) is the page of fuf's
+report, and it now picks the rows fuf picks: the last L/2 + 1 observations,
+the first L/2 forecasts one by one and, of the rest, only the ends of year
+(it listed `freq + 1`, `freq` and the last forecast: the same page only with
+two years of horizon from a December). The heading and the column heads are
+fuf's, what does not fit in a column is in thousands or millions, and `-full`
+(`full=True`) lists every forecast. Checked row by row against fuf on the
+fourteen cases of its corpus.
+
 ### One abi3 wheel per platform, for every CPython from 3.10 on (BUG-0029)
 
 The binary wheels were per minor version and stopped at cp314; on CPython

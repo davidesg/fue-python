@@ -382,9 +382,10 @@ Returns
 -------
 str
 
-### `write_forecast_report(model, fr, path, title=None, source=None, sps_name=None, narrative=None, pdf=False)`
+### `write_forecast_report(model, fr, path, title=None, source=None, sps_name=None, narrative=None, pdf=False, full=False)`
 
-Write a self-contained HTML forecast report.
+Write a self-contained HTML forecast report: the page of fuf's report
+(table and graph). `full` lists every forecast, as `fuf -full` does.
 
 
 ## Diagnostics

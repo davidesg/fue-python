@@ -43,12 +43,24 @@ import numpy as np
 from scipy.optimize import minimize
 
 from .elfvarma  import flikam_scalar, elf_scalar
+
 from .forecast  import (
     _reconstruct_params, _unscramble, _nonsop_coefs,
     _ifadf_ornsop, _boxcox,
 )
 from .qnewtopt  import raxopt, _cholsol
 from .fuedet    import det_noise, nu_weights
+
+#: The tolerance of the quick recursions, and its sign: AS 197 documents TOLER
+#: as "negative if the exact likelihood is desired", and fue.c sets
+#: `xitol = (met == 1) ? -1.0e-3 : 1.0e-3` for flikam and for elf alike
+#: (BUG-0032).
+XITOL = 1e-3
+
+
+def _xitol(eml):
+    """fue.c's xitol: negative (exact) under eml, positive under aml."""
+    return -XITOL if eml else XITOL
 
 _LOG2PI   = 1.837877066
 _SQRT_EPS = math.sqrt(2.2e-16)   # sqrt(machine epsilon)
@@ -486,7 +498,7 @@ def _estimate_core(model, optimizer="raxopt"):
         "residuals": np.zeros(n_eff),
     }
 
-    xitol    = 1e-3
+    xitol    = _xitol(spec.eml)
     do_chkma = model.chkma
 
     # [1] Evaluate at initial parameters (normalises objective to 1.0 at x0)
@@ -558,7 +570,7 @@ def _estimate_core(model, optimizer="raxopt"):
 
     _, f1, f2, a_res, ifault_e = elf_scalar(
         n_eff, p, q, phi, theta, w,
-        sigma2=1.0, mu=mu, do_chkma=do_chkma, compute_residuals=True,
+        sigma2=1.0, mu=mu, xitol=xitol, do_chkma=do_chkma, compute_residuals=True,
     )
     if ifault_e:
         return {**_empty, "ifault": ifault_e}
@@ -714,7 +726,8 @@ def eval_at_params(model):
 
     _, f1, f2, a_res, ifault_e = elf_scalar(
         n_eff, p, q, phi, theta, w,
-        sigma2=1.0, mu=mu, do_chkma=do_chkma, compute_residuals=True,
+        sigma2=1.0, mu=mu, xitol=_xitol(spec.eml), do_chkma=do_chkma,
+        compute_residuals=True,
     )
     if ifault_e:
         return _empty

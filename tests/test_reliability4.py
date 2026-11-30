@@ -313,8 +313,9 @@ def test_sigma2_equals_f1_over_n(model_fn, label):
     spec = build_est_spec(m)
     p, q, phi, theta, mu, w, _ = cast_us_py(r["params"], spec)
     n_eff = len(w)
+    # the exact likelihood, as estimate_py evaluates it under eml (BUG-0032)
     _, f1, _, _, _ = elf_scalar(n_eff, p, q, phi, theta, w,
-                                sigma2=1.0, mu=mu, do_chkma=False)
+                                sigma2=1.0, mu=mu, xitol=-1e-3, do_chkma=False)
     sigma2_from_elf = f1 / n_eff
     assert abs(r["sigma2"] - sigma2_from_elf) < 1e-8, (
         f"{label}: sigma2={r['sigma2']:.10f}, f1/n={sigma2_from_elf:.10f}"

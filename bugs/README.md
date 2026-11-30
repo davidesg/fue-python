@@ -4,7 +4,7 @@ In-repo bug tracker for **fue**.  One Markdown file per bug (`BUG-NNNN-slug.md`)
 
 New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  A fix commit references the id, e.g. `fix(forecast): BUG-0001 …`.
 
-**31 report(s), 1 open.**
+**32 report(s), 1 open.**
 
 | id | status | sev | component | title | fixed in |
 |----|--------|-----|-----------|-------|----------|
@@ -39,4 +39,5 @@ New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  
 | [BUG-0029](BUG-0029-sin-rueda-para-python-3-15-se-instala-el-port.md) | fixed | high | packaging | Binary wheels stop at cp314; on CPython 3.15 pip and uv install the py3-none-any wheel and every estimate runs on the port | unreleased (after 0.1.22) |
 | [BUG-0030](BUG-0030-el-porte-no-invierte-el-ma1-estacional.md) | fixed | medium | cast | The port does not take the invertible form of a seasonal MA(1) with |Θ| > 1, which fue.c does; with the C engine it reports the non-invertible root, and the pure-Python estimator refuses the point | unreleased (after 0.1.22) |
 | [BUG-0031](BUG-0031-la-pagina-del-informe-no-tiene-las-filas-de-fuf.md) | fixed | medium | report_forecast | The page of the forecast report has neither the rows nor the heads of fuf | unreleased (after 0.1.22) |
+| [BUG-0032](BUG-0032-el-camino-en-python-puro-evalua-la-verosimilitud-aproximada.md) | fixed | high | cast_us | The pure-Python path evaluates the approximate likelihood under eml | unreleased (after 0.1.22) |
 

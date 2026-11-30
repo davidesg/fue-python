@@ -5,6 +5,25 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The pure-Python path evaluates the exact likelihood, as fue C (BUG-0032)
+
+`fue.c` signs the tolerance of the quick recursions: negative under `eml`
+(the exact likelihood, the `TOLER` contract of AS 197), positive under `aml`.
+The compiled path already did; the pure-Python path (`estimate_py`,
+`eval_at_params`, so every `fuf-py` run) passed `+1e-3` always, which with a
+moving average truncates the Xi sequence and switches to the quick recursions.
+It now passes the sign of `fue.c`. Measured against the C engine on four
+models with a moving average: the estimates were 4e-5 to 4e-3 away and are now
+1e-8 to 8e-4 away (the last, a 16-parameter model, at the same likelihood to
+4e-8); the log-likelihood was 1e-5 to 1e-3 away and is 1e-7 or less. A model
+without a moving average does not move. An `eml` estimation of a model with a
+moving average takes up to twice as long in pure Python.
+
+With it the residuals `fuf-py` lists in the `.out` are those of fuf C to
+1e-7 of the largest (they were up to 8e-5 away). What is left is pi: `fue.c`
+and `fuf.c` build the harmonics with `3.141592654`, the port and the other
+engines with all its figures.
+
 ### The forecast table of the `.out` is headed in English, as fuf C
 
 `TRIMEST /MONT` and `ANUAL` in the head of the FORECAST REPORT of the `.out`

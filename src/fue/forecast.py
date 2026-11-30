@@ -77,7 +77,7 @@ def forecast_graph_data(model, fr) -> dict:
         hi, lo = f3 + s3, f3 - s3
         err = pct * res / refactor
         sigma = pct * math.sqrt(fr.sigma2) / refactor
-        title = "LRC anual (%)" if lam == 0.0 else "Annual change"
+        title = "Annual LRC (%)" if lam == 0.0 else "Annual change"
 
     zeros = np.zeros(L)
     return dict(y=y, band=np.concatenate([zeros, hi]),

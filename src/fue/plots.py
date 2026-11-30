@@ -484,7 +484,7 @@ def _plot_forecast_legacy(model, fr, save_prefix=None):
         ax_top.set_xticklabels(xtick_lbl, fontsize=10)
     ax_top.set_xlim(-0.5, 2 * L - 0.5)
     ax_top.tick_params(axis='both', direction='out', labelsize=10)
-    ax_top.set_title('LRC anual (%)', loc='left', fontsize=11)
+    ax_top.set_title('Annual LRC (%)', loc='left', fontsize=11)
 
     # -- Bottom panel: ERR --
     _tj_spines(ax_bot, ('left', 'bottom'))

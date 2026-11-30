@@ -4,8 +4,12 @@ fue.c signs the tolerance of the quick recursions, `xitol = (met == 1) ?
 -1.0e-3 : 1.0e-3`: negative under eml, which is the exact likelihood (the
 TOLER contract of AS 197). The pure-Python path passed +1e-3 always, so with
 a moving average it truncated the Xi sequence in elf and switched to the quick
-recursions in flikam. It also built the harmonics with math.pi where fue.c
-and fuf.c write 3.141592654.
+recursions in flikam.
+
+What is left between the port and fuf C is pi: fue.c and fuf.c build the
+harmonics with 3.141592654 and the port with math.pi, which moves a residual
+by 1e-7 of the largest at most. The tolerance below is that, and it is fifty
+times under what the truncation moved.
 
 The residuals fuf C lists: tests/data/residuos_de_fuf/README.md.
 """
@@ -24,6 +28,8 @@ from fue.elfvarma import elf_scalar, flikam_scalar
 
 DATOS = pathlib.Path(__file__).parent / "data"
 CASOS = sorted(p.stem for p in (DATOS / "residuos_de_fuf").glob("*.residuos"))
+#: what the ten-figure pi of fue.c may move a residual, over the largest one
+PI_DE_FUE = 2e-7
 _FILA = re.compile(r"\s*\d+\s+\d+(?:/\d{4})?.*?(-?\d+\.\d{10})\s*$")
 
 
@@ -46,7 +52,9 @@ def test_the_out_lists_the_residuals_of_fuf(caso, tmp_path):
     m.write_fuf_out(fr, path=str(out), inp_name="x.inp", out_name="x.out")
     mios = [g.group(1) for l in out.read_text(errors="replace").splitlines()
             for g in [_FILA.match(l)] if g]
-    assert mios == suyos
+    a, b = np.array(suyos, float), np.array(mios, float)
+    assert a.shape == b.shape
+    assert np.max(np.abs(a - b)) <= PI_DE_FUE * np.max(np.abs(a))
 
 
 def _ima11():

@@ -12,13 +12,6 @@ import numpy as np
 
 from dataclasses import dataclass
 
-#: pi as fue.c and fuf.c write it (`const double PI = 3.141592654`, ten
-#: figures). The harmonics of the seasonal regressors and the fixed-frequency
-#: factors are built with it: with math.pi the regressors move in the tenth
-#: figure, the residuals in the eighth and fuf's table in the fourth decimal
-#: (BUG-0032).
-PI_C = 3.141592654
-
 
 # ── Data class ────────────────────────────────────────────────────────────────
 
@@ -451,13 +444,13 @@ def forecast(model, result, horizon):
     ff_ar = []
     for i, ff in enumerate(model.ar_f):
         phi2 = ar_f_coefs[i]
-        phi1 = 2.0 * math.cos(2.0 * PI_C * ff.freq / sper) * math.sqrt(-phi2)
+        phi1 = 2.0 * math.cos(2.0 * math.pi * ff.freq / sper) * math.sqrt(-phi2)
         ff_ar.append([phi1, phi2])
 
     ff_ma = []
     for i, ff in enumerate(model.ma_f):
         theta2 = ma_f_coefs[i]
-        theta1 = 2.0 * math.cos(2.0 * PI_C * ff.freq / sper) * math.sqrt(-theta2)
+        theta1 = 2.0 * math.cos(2.0 * math.pi * ff.freq / sper) * math.sqrt(-theta2)
         ff_ma.append([theta1, theta2])
 
     # [2b] Unscramble factor polynomials (regular + f-fixed combined, then × seasonal)

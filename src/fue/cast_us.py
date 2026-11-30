@@ -46,7 +46,7 @@ from .elfvarma  import flikam_scalar, elf_scalar
 
 from .forecast  import (
     _reconstruct_params, _unscramble, _nonsop_coefs,
-    _ifadf_ornsop, _boxcox, PI_C,
+    _ifadf_ornsop, _boxcox,
 )
 from .qnewtopt  import raxopt, _cholsol
 from .fuedet    import det_noise, nu_weights
@@ -173,11 +173,11 @@ def _build_indicator(itv, nobs, freq, begtime, begyear=None):
     elif t == "cos":
         k = itv.harmonic
         for j in range(1, nobs + 1):
-            ind[j] = math.cos(2.0 * PI_C * k / freq * j)
+            ind[j] = math.cos(2.0 * math.pi * k / freq * j)
     elif t == "sin":
         k = itv.harmonic
         for j in range(1, nobs + 1):
-            ind[j] = math.sin(2.0 * PI_C * k / freq * j)
+            ind[j] = math.sin(2.0 * math.pi * k / freq * j)
     elif t == "alter":
         for j in range(1, nobs + 1):
             ind[j] = 1.0 if j % 2 == 0 else -1.0
@@ -318,7 +318,7 @@ def cast_us_py(x, est_spec, flip=True):
         c2 = ar_f_coefs[i]
         if c2 >= 0.0:
             return 0, 0, np.array([]), np.array([]), 0.0, np.array([]), 1
-        c1 = 2.0 * math.cos(2.0 * PI_C * ff.freq / sper) * math.sqrt(-c2)
+        c1 = 2.0 * math.cos(2.0 * math.pi * ff.freq / sper) * math.sqrt(-c2)
         ff_ar.append([c1, c2])
 
     # [4] Fixed-freq MA → [c1, c2] with |θ₂| > 1 flip (mirrors unscramble [7])
@@ -329,7 +329,7 @@ def cast_us_py(x, est_spec, flip=True):
             c2 = 1.0 / c2
         if c2 >= 0.0:
             return 0, 0, np.array([]), np.array([]), 0.0, np.array([]), 1
-        c1 = 2.0 * math.cos(2.0 * PI_C * ff.freq / sper) * math.sqrt(-c2)
+        c1 = 2.0 * math.cos(2.0 * math.pi * ff.freq / sper) * math.sqrt(-c2)
         ff_ma.append([c1, c2])
 
     # [5] Expand combined AR/MA polynomials (regular + fixed-freq as extra factors)

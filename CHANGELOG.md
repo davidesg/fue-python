@@ -19,11 +19,10 @@ models with a moving average: the estimates were 4e-5 to 4e-3 away and are now
 without a moving average does not move. An `eml` estimation of a model with a
 moving average takes up to twice as long in pure Python.
 
-The harmonics of the seasonal regressors and the fixed-frequency factors are
-built with the pi of `fue.c` and `fuf.c` (`3.141592654`), not `math.pi`: the
-residuals moved in the eighth figure and fuf's table in the fourth decimal.
-With both, the `.out` of `fuf-py` lists the residuals of fuf C figure by
-figure, and the same forecast table, on the fourteen cases of its corpus.
+With it the residuals `fuf-py` lists in the `.out` are those of fuf C to
+1e-7 of the largest (they were up to 8e-5 away). What is left is pi: `fue.c`
+and `fuf.c` build the harmonics with `3.141592654`, the port and the other
+engines with all its figures.
 
 ### The forecast table of the `.out` is headed in English, as fuf C
 

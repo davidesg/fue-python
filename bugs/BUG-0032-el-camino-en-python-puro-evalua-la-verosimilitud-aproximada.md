@@ -1,6 +1,6 @@
 ---
 id: BUG-0032
-title: The pure-Python path evaluates the approximate likelihood, and not with the pi of fue.c
+title: The pure-Python path evaluates the approximate likelihood under eml
 status: fixed
 severity: high
 component: cast_us
@@ -23,18 +23,12 @@ is desired»*). El camino compilado del porte lo hace igual (`fue_api.c`). El
 camino en Python puro pasaba `+1e-3` siempre: con media móvil estimaba y
 evaluaba la verosimilitud aproximada.
 
-Además construía los armónicos (`cos k`, `sin k`, factores de frecuencia fija)
-con `math.pi`, donde `fue.c` y `fuf.c` escriben `const double PI =
-3.141592654`.
-
 ## Impact
 
 - `fuf-py` (`forecast_fuf` → `eval_at_params`, siempre en Python puro, haya o
   no motor compilado): los residuos del `.out` no eran los de fuf C. Con media
   móvil, hasta 1.7e-2 (CPI_USA_model, residuos de desviación típica 44) y
-  1.2e-5 (IPC_DE_model); sin ella, en la octava cifra, por π. Con ellos se
-  movían asimetría, curtosis y Jarque-Bera, y la tabla FORECAST REPORT en una
-  o dos unidades del cuarto decimal en 4 de 14 casos (esto último, solo por π).
+  1.2e-5 (IPC_DE_model), y con ellos asimetría, curtosis y Jarque-Bera.
 - `estimate_py` (la estimación de quien no tiene el motor compilado: la rueda
   `py3-none-any`): con media móvil no llegaba al óptimo de fue C. Medido
   contra el motor en C, antes → después:
@@ -56,29 +50,41 @@ con `math.pi`, donde `fue.c` y `fuf.c` escriben `const double PI =
 
 `python bugs/BUG-0032-repro/repro.py` — tres entradas del corpus de fuf con
 los residuos que lista fuf C (`tests/data/residuos_de_fuf`). Sale 1 mientras
-el porte no liste los mismos, cifra a cifra.
+los del porte disten más de 2e-7 del mayor residuo.
 
 ## Root cause
 
 `cast_us.py`: `_estimate_core` fijaba `xitol = 1e-3` para `flikam_scalar` y
 llamaba a `elf_scalar` con su valor por defecto (`1e-3`); `eval_at_params`,
-igual. `_build_indicator`, `cast_us_py` y `forecast.py` usaban `math.pi`.
+igual.
 
 ## Fix
 
 `_xitol(eml)` devuelve `-1e-3` con `eml` y `+1e-3` con `aml`, como `fue.c`, y
-se pasa a `flikam_scalar` y a las dos llamadas de `elf_scalar`. `PI_C =
-3.141592654` (en `forecast.py`) sustituye a `math.pi` en los seis sitios del
-camino del motor. Los valores por defecto de `elf_scalar` y `flikam_scalar` no
-se tocan.
+se pasa a `flikam_scalar` y a las dos llamadas de `elf_scalar`. Los valores
+por defecto de `elf_scalar` y `flikam_scalar` no se tocan. El C no se toca.
 
-El C no se toca: su π de diez cifras es el de siempre, y el porte lo sigue.
+## What is left: pi
+
+Con el signo arreglado quedan diferencias de 1e-7 del mayor residuo (y una o
+dos unidades del cuarto decimal de la tabla FORECAST REPORT en 4 de los 14
+casos). La causa es π: `fue.c:85` y `fuf.c:85` escriben `const double PI =
+3.141592654` para los armónicos (`cos k`, `sin k`) y los factores de
+frecuencia fija; el porte usa `math.pi`. Medido: con el π de diez cifras el
+porte lista los residuos de fuf C cifra a cifra y la misma tabla en los 14.
+
+No se cambia aquí porque no es solo de fue: el lector de `.pre` del resto de
+motores en C (`lib/fuepre/fue_pre_reader.c`, que usan drtran, drvarma y drvec)
+escribe π con todas sus cifras, y drtran-python construye su serie
+estacionaria con este mismo `cast_us_py`. Con el π de `fue.c` en el porte,
+fuf-py igualaría a fuf C y drtran-python dejaría de igualar a drtran C. Es
+una decisión de la suite (¿el π de `fue.c` y `fuf.c`, o el de los demás?), no
+de este bug.
 
 ## Validation
 
 `tests/test_bug_0032_verosimilitud_exacta.py`: los residuos del `.out` de
-`fuf-py` son los de fuf C cifra a cifra en los 14 casos del corpus; `eml`
+`fuf-py` son los de fuf C a 2e-7 del mayor en los 14 casos del corpus; `eml`
 evalúa la suma de cuadrados exacta; el óptimo de `estimate_py` anula la
 pendiente del objetivo exacto; Python puro y motor en C estiman lo mismo a
-1e-6. Con el cambio, la tabla FORECAST REPORT del `.out` es también idéntica
-a la de fuf C en los 14 casos.
+1e-6.

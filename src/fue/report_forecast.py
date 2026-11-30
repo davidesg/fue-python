@@ -71,6 +71,7 @@ _HTML = """\
       margin-bottom: .3rem;
     }
     header h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.2 }
+    .desc { font-weight: 600; margin: 2px 0 4px }
     .meta {
       display: flex;
       flex-wrap: wrap;
@@ -216,13 +217,13 @@ _HTML = """\
 <div class="container">
 
 <header>
-  <div class="sps-label">SPS{% if sps_name %}: {{ sps_name }}{% endif %}</div>
-  <h1>{{ page_title }}</h1>
+  {% if sps_name %}<div class="sps-label">SPS: {{ sps_name }}</div>{% endif %}
+  <h1>{{ series_name }}</h1>
+  <div class="desc">{{ description }}</div>
   <div class="meta">
-    {% if source %}<span>Data Source&#160;<strong>{{ source }}</strong></span>{% endif %}
-    <span>Forecast Origin&#160;<strong>{{ origin }}</strong></span>
-    <span>Horizon&#160;<strong>{{ horizon }}&#160;{{ freq_label }}</strong></span>
-    <span>Generated&#160;<strong>{{ generated }}</strong></span>
+    <span>Base/Unit:&#160;<strong>{{ scale_word }}</strong></span>
+    <span>Data Source:&#160;<strong>{{ source }}</strong></span>
+    <span>Forecast Origin:&#160;<strong>{{ origin }}</strong></span>
   </div>
 </header>
 
@@ -235,16 +236,15 @@ _HTML = """\
       <caption>Forecast</caption>
       <thead>
         <tr>
-          <th rowspan="2">Date</th>
-          <th colspan="2">Level</th>
-          <th colspan="2">{{ diff1_label }}</th>
-          <th colspan="2">{{ annual_label }}</th>
+          <th rowspan="2">DATE</th>
+          <th colspan="2">LEVEL</th>
+          <th colspan="4">{{ group_label }}</th>
           <th rowspan="2">ERR{{ unit_br }}</th>
         </tr>
         <tr>
-          <th>Value</th><th>Std{{ unit_sp }}</th>
-          <th>{{ unit_or_value }}</th><th>Std{{ unit_sp }}</th>
-          <th>{{ unit_or_value }}</th><th>Std{{ unit_sp }}</th>
+          <th>VALUE</th><th>Std{{ unit_br }}</th>
+          <th>{{ diff1_label }}{{ unit_br }}</th><th>Std{{ unit_br }}</th>
+          <th>ANUAL{{ unit_br }}</th><th>Std{{ unit_br }}</th>
         </tr>
       </thead>
       <tbody>
@@ -272,19 +272,19 @@ _HTML = """\
           <td class="na">—</td>
         </tr>
         {% endfor %}
-        {% if fore_row_end %}
-        <tr class="fore blank"><td colspan="8"></td></tr>
+        {% for row in fore_rows_end %}
+        {% if row.gap %}<tr class="fore blank"><td colspan="8"></td></tr>{% endif %}
         <tr class="fore">
-          <td>{{ fore_row_end.date }}</td>
-          <td>{{ fore_row_end.level }}</td>
-          <td>{{ fore_row_end.level_std }}</td>
-          <td>{{ fore_row_end.diff1 }}</td>
-          <td>{{ fore_row_end.diff1_std }}</td>
-          <td>{{ fore_row_end.annual }}</td>
-          <td>{{ fore_row_end.annual_std }}</td>
+          <td>{{ row.date }}</td>
+          <td>{{ row.level }}</td>
+          <td>{{ row.level_std }}</td>
+          <td>{{ row.diff1 }}</td>
+          <td>{{ row.diff1_std }}</td>
+          <td>{{ row.annual }}</td>
+          <td>{{ row.annual_std }}</td>
           <td class="na">—</td>
         </tr>
-        {% endif %}
+        {% endfor %}
       </tbody>
     </table>
     </div>
@@ -336,8 +336,9 @@ _HTML = """\
 
 def write_forecast_report(model, fr, path,
                           title=None, source=None, sps_name=None,
-                          narrative=None, pdf=False):
-    """Write a self-contained HTML forecast report."""
+                          narrative=None, pdf=False, full=False):
+    """Write a self-contained HTML forecast report: the page of fuf's report
+    (table and graph). `full` lists every forecast, as `fuf -full` does."""
     try:
         from jinja2 import Environment
     except ImportError:
@@ -348,28 +349,26 @@ def write_forecast_report(model, fr, path,
             "model._result not set — call forecast_fuf() first"
         )
 
-    hist_rows, fore_rows_main, fore_row_end, meta = _table_data(model, fr)
+    hist_rows, fore_rows_main, fore_rows_end, meta = _table_data(model, fr, full)
     charts_svg = _make_charts_svg(model, fr)
 
     stem       = meta["stem"]
-    page_title = title or f"A.{stem}"
 
     r   = model._result
     ts  = model.series
     env = Environment(autoescape=False)
     html = env.from_string(_HTML).render(
-        page_title     = page_title,
+        page_title     = title or ts.name or stem,
+        series_name    = ts.name or stem,
+        description    = title or "Series brief description",
         sps_name       = sps_name or "",
         stem           = stem,
         source         = source or "",
+        scale_word     = meta["scale_word"],
         origin         = meta["origin"],
-        horizon        = fr.horizon,
-        freq_label     = meta["freq_label"],
         diff1_label    = meta["diff1_label"],
-        annual_label   = meta["annual_label"],
+        group_label    = meta["group_label"],
         unit_br        = "<br>(%)" if meta["percent"] else "",
-        unit_sp        = "&#160;(%)" if meta["percent"] else "",
-        unit_or_value  = "(%)" if meta["percent"] else "Value",
         sigma2         = f"{fr.sigma2:.6f}",
         aic            = f"{r.aic:.2f}"  if hasattr(r, "aic")  else "—",
         bic            = f"{r.bic:.2f}"  if hasattr(r, "bic")  else "—",
@@ -378,7 +377,7 @@ def write_forecast_report(model, fr, path,
         sample         = meta["sample"],
         hist_rows      = hist_rows,
         fore_rows_main = fore_rows_main,
-        fore_row_end   = fore_row_end,
+        fore_rows_end  = fore_rows_end,
         charts_svg     = charts_svg,
         narrative      = narrative,
         version        = "1.13 (Python port)",
@@ -537,12 +536,20 @@ def _make_charts_svg_legacy(model, fr) -> str:
 
 # ── Table data ────────────────────────────────────────────────────────────────
 
-def _table_data(model, fr):
-    """Return (hist_rows, fore_rows_main, fore_row_end, meta_dict).
+_BIG = 100000.0     # more digits than a column can hold (fuf, report.c)
 
-    hist_rows      : freq+1 rows ending at the forecast origin
-    fore_rows_main : first freq forecast rows (one year ahead)
-    fore_row_end   : the H=horizon row; None if horizon <= freq
+
+def _table_data(model, fr, full=False):
+    """Return (hist_rows, fore_rows_main, fore_rows_end, meta_dict).
+
+    The rows are those of fuf's report (engines/fuf/src/report.c), which is
+    the page of the SPS as it was designed:
+
+    hist_rows      : the last L/2 + 1 observations, ending at the origin
+    fore_rows_main : the first L/2 forecasts, one by one
+    fore_rows_end  : of the rest, only the ends of year (every row when the
+                     data are annual), the first one after a gap. With
+                     `full` every forecast is listed and there is no gap.
     """
     from .forecast import _boxcox
     from .report   import _fuf_obs_to_date_str
@@ -558,7 +565,7 @@ def _table_data(model, fr):
 
     residuals = np.asarray(model._result.residuals)
     ornsop    = nobs - len(residuals)
-    n_hist    = freq + 1
+    half      = L // 2
 
     # BUG-0028: a percentage with logs, the change itself otherwise -- the
     # rule of the .out's table (BUG-0027) and of fuf. ForecastResult's
@@ -567,46 +574,66 @@ def _table_data(model, fr):
     pct = 100.0 if percent else 1.0
     q   = pct / 100.0
 
+    # Every cell as a number first: what is in the units of the series (the
+    # level always, and the changes without logs) is divided by a thousand or
+    # a million when it does not fit, and that needs the largest of them.
+    COLS = ("level", "level_std", "diff1", "diff1_std", "annual", "annual_std", "err")
+
+    def z(k):                       # the transformed datum of observation k
+        return _boxcox(raw[k - 1], boxlam, refactor)
+
     # ── Historical rows ───────────────────────────────────────────────────────
-    hist_rows = []
-    for k in range(nobs - n_hist + 1, nobs + 1):
-        date  = _fuf_obs_to_date_str(k, begyear, begtime, freq)
-        level = raw[k - 1]
-        diff1 = (_f2(pct * (_boxcox(raw[k-1], boxlam, refactor)
-                            - _boxcox(raw[k-2], boxlam, refactor)) / refactor)
-                 if k > 1 else "—")
-        annual = (_f2(pct * (_boxcox(raw[k-1], boxlam, refactor)
-                             - _boxcox(raw[k-1-freq], boxlam, refactor)) / refactor)
-                  if k > freq else "—")          # no datum a year before
+    hist = []
+    for k in range(max(1, nobs - half), nobs + 1):
         res_idx = k - ornsop - 1
-        err_str = (_f2(pct * residuals[res_idx] / refactor)
-                   if 0 <= res_idx < len(residuals) else "—")
-        hist_rows.append({
-            "date":   date,
-            "level":  _f2(level),
-            "diff1":  diff1,
-            "annual": annual,
-            "err":    err_str,
+        hist.append({
+            "date":   _fuf_obs_to_date_str(k, begyear, begtime, freq),
+            # fuf takes the level back from the transformed datum
+            "level":  float(np.exp(z(k) / refactor)) if percent else float(raw[k - 1]),
+            "diff1":  pct * (z(k) - z(k - 1)) / refactor if k > 1 else None,
+            "annual": pct * (z(k) - z(k - freq)) / refactor if k > freq else None,
+            "err":    (pct * residuals[res_idx] / refactor
+                       if 0 <= res_idx < len(residuals) else None),
         })
 
-    # ── All forecast rows ─────────────────────────────────────────────────────
-    all_fore = []
-    for h in range(L):
-        k    = nobs + h + 1
-        date = _fuf_obs_to_date_str(k, begyear, begtime, freq)
-        lstd = fr.level_std[h] * pct   # sqrt(v1)/refactor: relative with logs
-        all_fore.append({
-            "date":       date,
-            "level":      _f2(fr.level[h]),
-            "level_std":  _f2(lstd),
-            "diff1":      _f2(q * fr.diff1[h]),
-            "diff1_std":  _f2(q * fr.diff1_std[h]),
-            "annual":     _f2(q * fr.seasonal_diff[h]),
-            "annual_std": _f2(q * fr.seasonal_diff_std[h]),
-        })
+    # ── Forecast rows ─────────────────────────────────────────────────────────
+    fore_main, fore_end = [], []
+    last_year = True
+    for h in range(1, L + 1):
+        k = nobs + h
+        gap = False
+        if not full and h > half:
+            season = (begtime - 1 + k - 1) % freq + 1
+            if freq > 1 and season != freq:
+                continue
+            gap = (h == half + 1) or last_year
+            last_year = False
+        row = {
+            "date":       _fuf_obs_to_date_str(k, begyear, begtime, freq),
+            "level":      float(fr.level[h - 1]),
+            "level_std":  float(fr.level_std[h - 1]) * pct,   # relative with logs
+            "diff1":      q * float(fr.diff1[h - 1]),
+            "diff1_std":  q * float(fr.diff1_std[h - 1]),
+            "annual":     q * float(fr.seasonal_diff[h - 1]),
+            "annual_std": q * float(fr.seasonal_diff_std[h - 1]),
+            "gap":        gap,
+        }
+        (fore_main if (full or h <= half) else fore_end).append(row)
 
-    fore_rows_main = all_fore[:freq]
-    fore_row_end   = all_fore[-1] if L > freq else None
+    # ── The units ─────────────────────────────────────────────────────────────
+    in_units = ("level",) if percent else COLS
+    big = max((abs(r[c]) for r in hist + fore_main + fore_end
+               for c in in_units if r.get(c) is not None), default=0.0)
+    div = 1.0
+    while big / div >= _BIG and div < 1e12:
+        div *= 1000.0
+    scale_word = ("billions" if div >= 1e12 else "thousand millions" if div >= 1e9
+                  else "millions" if div >= 1e6 else "thousands" if div >= 1e3 else "")
+    for r in hist + fore_main + fore_end:
+        for c in COLS:
+            if c in r:
+                v = r[c]
+                r[c] = "—" if v is None else _f2(v / div if c in in_units else v)
 
     # ── Meta ──────────────────────────────────────────────────────────────────
     sample = (f"{_fuf_obs_to_date_str(1,    begyear, begtime, freq)} – "
@@ -614,22 +641,14 @@ def _table_data(model, fr):
     stem   = model._inp_stem or ts.name
     origin = _fuf_obs_to_date_str(nobs, begyear, begtime, freq)
 
-    u = " (%)" if percent else " change"
-    if freq == 12:
-        freq_label, diff1_label = "months", "Monthly" + u
-    elif freq == 4:
-        freq_label, diff1_label = "quarters", "Quarterly" + u
-    else:
-        freq_label, diff1_label = "periods", "Period" + u
-
-    return hist_rows, fore_rows_main, fore_row_end, {
+    return hist, fore_main, fore_end, {
         "stem":        stem,
         "origin":      origin,
-        "freq_label":  freq_label,
-        "diff1_label": diff1_label,
-        "annual_label": "Annual" + u,
+        "diff1_label": "QUART" if freq == 4 else "MONT",
+        "group_label": "LOG RATE OF CHANGE" if percent else "CHANGE",
         "percent":     percent,
         "sample":      sample,
+        "scale_word":  scale_word,
     }
 
 

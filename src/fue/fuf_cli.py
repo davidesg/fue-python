@@ -27,6 +27,7 @@ def _parse_args(argv):
     title  = None
     source = None
     sps    = None
+    full   = False
     positional = []
 
     i = 0
@@ -35,16 +36,22 @@ def _parse_args(argv):
         if a in ("-h", "--help"):
             print(_BANNER)
             print()
-            print("Usage: fuf forecast_input [--title TEXT] [--source TEXT] [--sps TEXT]")
+            print("Usage: fuf forecast_input [--title TEXT] [--source TEXT] [--sps TEXT] [-full]")
             print()
             print("  forecast_input   fuf input file (omit .inp extension)")
             print("  --title TEXT     descriptive title for HTML report")
             print("  --source TEXT    data source label (e.g. INE, Eurostat)")
             print("  --sps TEXT       SPS name for report header")
+            print("  -full            the report lists every forecast, not only the")
+            print("                   first half and the ends of year")
             sys.exit(0)
         if a == "--version":
             print(_BANNER)
             sys.exit(0)
+        if a == "-full":
+            full = True
+            i += 1
+            continue
         if a in ("--title", "--source", "--sps") and i + 1 < len(argv):
             val = argv[i + 1]
             if a == "--title":  title  = val
@@ -55,7 +62,7 @@ def _parse_args(argv):
             positional.append(a)
             i += 1
 
-    return positional[0] if positional else None, title, source, sps
+    return positional[0] if positional else None, title, source, sps, full
 
 
 def main(argv=None):
@@ -69,7 +76,7 @@ def main(argv=None):
         print("       fuf --help  for details")
         sys.exit(1)
 
-    input_arg, report_title, report_source, report_sps = _parse_args(argv)
+    input_arg, report_title, report_source, report_sps, report_full = _parse_args(argv)
 
     base = input_arg
     if base.endswith(".inp"):
@@ -131,5 +138,6 @@ def main(argv=None):
         title=report_title,
         source=report_source,
         sps_name=report_sps,
+        full=report_full,
     )
     print(f"Written: {html_path}")

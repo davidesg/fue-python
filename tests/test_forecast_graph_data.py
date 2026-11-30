@@ -28,7 +28,7 @@ def test_en_logaritmos_es_la_tasa_anual_en_por_ciento():
     fr = m.forecast_fuf(12)
     g = forecast_graph_data(m, fr)
     L = 12
-    assert g["title"] == "LRC anual (%)" and g["L"] == L
+    assert g["title"] == "Annual LRC (%)" and g["L"] == L
     assert len(g["y"]) == 2 * L and len(g["err"]) == L
     # observed part: 100·(ln y_t − ln y_{t−12})
     t = len(y) - L

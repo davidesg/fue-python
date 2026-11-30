@@ -5,6 +5,12 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The report says ANNUAL and "Annual LRC (%)", as fuf now does
+
+The last two Spanish words of the report page, the head of the annual column
+(`ANUAL`) and the title of the graph (`LRC anual (%)`), are in English, with
+fuf C (atsw-gui). The table of the `.out` is not touched.
+
 ### The page of the forecast report, with fuf's rows and heads (BUG-0031)
 
 The HTML page (`write_forecast_report`, `fuf-py`) is the page of fuf's

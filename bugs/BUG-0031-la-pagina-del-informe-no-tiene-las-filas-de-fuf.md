@@ -53,7 +53,7 @@ transformación deshecha cuando hay logaritmos, y la escala («thousands»,
 «millions», …) de lo que está en las unidades de la serie. La plantilla lleva
 la cabecera de fuf (nombre de la serie, «Series brief description» o el
 título dado, «Base/Unit · Data Source · Forecast Origin») y sus rótulos
-(LEVEL, LOG RATE OF CHANGE o CHANGE, DATE, VALUE, Std, MONT o QUART, ANUAL,
+(LEVEL, LOG RATE OF CHANGE o CHANGE, DATE, VALUE, Std, MONT o QUART, ANNUAL,
 ERR). `fuf-py -full` y `write_forecast_report(..., full=True)` listan todas
 las previsiones. El pie con σ², AIC y BIC queda, como añadido del porte.
 

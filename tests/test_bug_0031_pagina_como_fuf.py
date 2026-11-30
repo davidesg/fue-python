@@ -72,7 +72,7 @@ def test_the_heads_are_fufs(tmp_path):
         m, fr, str(tmp_path / "p.html"), source="INSEE")).read_text()
     for texto in ("Series brief description", "Base/Unit:", "Data Source:",
                   "<strong>INSEE</strong>", "Forecast Origin:", "<strong>12/2019</strong>",
-                  ">LEVEL<", "LOG RATE OF CHANGE", ">VALUE<", "MONT", "ANUAL", "ERR"):
+                  ">LEVEL<", "LOG RATE OF CHANGE", ">VALUE<", "MONT", "ANNUAL", "ERR"):
         assert texto in html, texto
     assert "Monthly" not in html and "Horizon" not in html
 

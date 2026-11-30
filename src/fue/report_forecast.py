@@ -244,7 +244,7 @@ _HTML = """\
         <tr>
           <th>VALUE</th><th>Std{{ unit_br }}</th>
           <th>{{ diff1_label }}{{ unit_br }}</th><th>Std{{ unit_br }}</th>
-          <th>ANUAL{{ unit_br }}</th><th>Std{{ unit_br }}</th>
+          <th>ANNUAL{{ unit_br }}</th><th>Std{{ unit_br }}</th>
         </tr>
       </thead>
       <tbody>

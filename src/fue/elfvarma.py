@@ -363,8 +363,10 @@ def elf_scalar(n, p, q, phi, theta, w, sigma2=1.0, mu=0.0,
     for i in range(2, g + 1):
         for j in range(2, i + 1):
             s = 0.0
-            if (n - i <= nlim) and (n - j <= nlim):
-                s = rxi[n - i] * rxi[n - j]
+            # rxi runs 0..n-1 as in the C: the term dropped is Xi_{n-i+1}
+            # (BUG-0033: the port had Xi_{n-i})
+            if (n - i + 1 <= nlim) and (n - j + 1 <= nlim):
+                s = rxi[n - i + 1] * rxi[n - j + 1]
             HtH[i - 1, j - 1] = HtH[i - 2, j - 2] - s
     for i in range(g):
         for j in range(i + 1, g):

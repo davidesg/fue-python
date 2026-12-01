@@ -4,11 +4,10 @@ In-repo bug tracker for **fue**.  One Markdown file per bug (`BUG-NNNN-slug.md`)
 
 New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  A fix commit references the id, e.g. `fix(forecast): BUG-0001 …`.
 
-**33 report(s), 2 open.**
+**33 report(s), 1 open.**
 
 | id | status | sev | component | title | fixed in |
 |----|--------|-----|-----------|-------|----------|
-| [BUG-0033](BUG-0033-elf-scalar-no-da-la-verosimilitud-exacta-con-ma-estacional-cerca-de-1.md) | open | medium | elfvarma | elf_scalar does not give the exact likelihood with a seasonal MA near 1 | — |
 | [BUG-0005](BUG-0005-optimizer-spurious-optimum-multimodal.md) | in-progress | medium | estimation | ML optimizer converges to a spurious optimum on multimodal (seasonal-AR) likelihoods and reports converged=True with no diagnostic; the basin is platform-dependent (Windows vs Linux) | — |
 | [BUG-0001](BUG-0001-forecast-mean-drift.md) | fixed | high | forecast | Forecast level over-shoots by mu*phi(1)^-1 in the mean drift (drift double-counted) | 0.1.5 |
 | [BUG-0002](BUG-0002-binding-fixed-factor-arrays.md) | fixed | high | binding | Python binding caps AR/MA at 8 factors and factor order at 16 (fixed cdata arrays) — long-order models crash with IndexError | 0.1.6 |
@@ -41,4 +40,5 @@ New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  
 | [BUG-0030](BUG-0030-el-porte-no-invierte-el-ma1-estacional.md) | fixed | medium | cast | The port does not take the invertible form of a seasonal MA(1) with |Θ| > 1, which fue.c does; with the C engine it reports the non-invertible root, and the pure-Python estimator refuses the point | unreleased (after 0.1.22) |
 | [BUG-0031](BUG-0031-la-pagina-del-informe-no-tiene-las-filas-de-fuf.md) | fixed | medium | report_forecast | The page of the forecast report has neither the rows nor the heads of fuf | unreleased (after 0.1.22) |
 | [BUG-0032](BUG-0032-el-camino-en-python-puro-evalua-la-verosimilitud-aproximada.md) | fixed | high | cast_us | The pure-Python path evaluates the approximate likelihood under eml | unreleased (after 0.1.22) |
+| [BUG-0033](BUG-0033-elf-scalar-no-da-la-verosimilitud-exacta-con-ma-estacional-cerca-de-1.md) | fixed | medium | elfvarma | elf_scalar does not give the exact likelihood with a seasonal MA near 1 | unreleased (after 0.1.22) |
 

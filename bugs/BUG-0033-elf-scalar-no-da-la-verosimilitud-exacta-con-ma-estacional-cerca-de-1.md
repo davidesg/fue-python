@@ -1,11 +1,11 @@
 ---
 id: BUG-0033
 title: elf_scalar does not give the exact likelihood with a seasonal MA near 1
-status: open
+status: fixed
 severity: medium
 component: elfvarma
 found_in: unreleased (after 0.1.22)
-fixed_in:
+fixed_in: unreleased (after 0.1.22)
 reported: 2026-12-01
 reporter: David / Claude — running the whole suite of drtran-python in pure Python
 tags: [verosimilitud, python-puro, homologacion, ma-estacional]
@@ -58,26 +58,31 @@ sobre `ES_CPI_airline.pre`. Sale 1 mientras disten más de 1e-8.
 
 ## Root cause
 
-Sin localizar. Lo que se sabe:
+Un índice mal transcrito en el paso [7] de `elf` (`elfvarma.c`), la recursión
+de H'H:
 
-- El defecto está en `elf_scalar` (`elfvarma.py`): `flikam_scalar` coincide
-  con fue C, y el ajuste diagonal de drtran, que usa otro código, también.
-- No es la tolerancia: con `xitol` negativo la secuencia Ξ no se trunca, y el
-  resultado no cambia entre −1e-3 y ±1e-12.
-- La diferencia crece con Θ^(n/s) (Θ = 0.81 y n = 203 dan 0.03; Θ = 0.95 dan
-  0.42), es decir, cuando la función de Green de la media móvil no se ha
-  apagado al final de la muestra. Apunta a un término que `elf_scalar` da por
-  terminado antes de n.
-- BUG-0032 midió 2.8e-10 en la serie SMA de BUG-0030 tras su arreglo; no
-  contradice esto si allí Θ^(n/s) es pequeño (no comprobado).
+    (H'H)_{i,j} = (H'H)_{i-1,j-1} − Ξ_{n-i+1} Ξ_{n-j+1}
+
+El C escribe `rxi[n-i+1] * rxi[n-j+1]` con `rxi` indexado desde 0; el porte,
+con el mismo índice desde 0, escribía `rxi[n - i] * rxi[n - j]` (y la guarda
+`n - i <= nlim` en vez de `n - i + 1 <= nlim`). El término restado era el de un
+retardo antes. Como Ξ_k ≈ 0 para k cerca de n cuando la media móvil se apaga
+dentro de la muestra, el error solo asoma si no se apaga: Θ estacional cerca de
+1 o muestra corta. Por eso crecía con Θ^(n/s).
+
+El C está bien: no se toca. El defecto es solo del porte.
 
 ## Fix
 
-Pendiente. Regla golden: mirar antes si `elf` del C tiene el mismo
-comportamiento (fue C evalúa con `flikam`; no se ha comparado el `elf` del C en
-este punto).
+`elf_scalar` resta `rxi[n - i + 1] * rxi[n - j + 1]`, con la guarda del C.
 
 ## Validation
 
-Pendiente: el repro en 0, y la prueba de la puerta de drtran-python en Python
-puro.
+- El repro sale 0: `elf_scalar` y `flikam_scalar` coinciden a 6e-14 en el
+  óptimo de fue C y dan su log L (−26.234052029).
+- `tests/test_bug_0033_elf_exacta.py`: los dos evaluadores coinciden a 1e-9 en
+  el airline con Θ = 0.5, 0.81 y 0.95 y n = 40, 60, 120 y 203 (sin el arreglo
+  fallan las doce).
+- La prueba de la puerta de drtran-python
+  (`test_the_gate_crosses_when_the_series_differ_in_seasonal_differencing`)
+  pasa en Python puro.

@@ -5,6 +5,14 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### elf in pure Python is exact with a slow seasonal MA (BUG-0033)
+
+`elf_scalar` dropped the wrong term in the recursion of H'H (one lag early, an
+index mistranscribed from `elfvarma.c`). With a seasonal MA near 1 or a short
+sample the pure-Python path reported a log L, sigma2 and residuals that were
+not fue C's at the same parameters: 5.7e-4 in log L on the airline model of
+ES_CPI (Theta = 0.81, n = 203), 1.4e-1 with Theta = 0.95. The C is not touched.
+
 ### The pure-Python path evaluates the exact likelihood, as fue C (BUG-0032)
 
 `fue.c` signs the tolerance of the quick recursions: negative under `eml`

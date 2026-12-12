@@ -90,6 +90,9 @@ def test_un_alto_por_el_paso_en_el_optimo_cuenta_como_convergido():
     assert not any("sin anular el gradiente" in str(x.message) for x in w)
 
 
+# The termcode is a fact of the C engine's trajectory: the pure-Python engine
+# reaches the same optimum (log L to 1.4e-7) and stops by the gradient.
+@c_engine
 @pytest.mark.skipif(not os.path.exists(D1), reason="corpus de atsw-gui")
 def test_un_alto_por_el_paso_en_el_optimo_no_se_reinicia():
     """D.1 ya estaba en el óptimo (escalado 3.9e-6): antes se reiniciaba en

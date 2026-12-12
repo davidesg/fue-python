@@ -33,6 +33,21 @@ when fue (C) runs that file the residual graph is drawn from
 `begyear - outyear = 1714 - 1805`, and the x axis of the page runs from 0 to
 1800 with the data squeezed at the right.
 
+## What the field is
+
+It is a feature of fue (C), not a defect: for an annual series the second
+field is the NUMBER OF YEARS ADDED BEFORE the first observation on the time
+axis of the graphs, so that the analyst can make the ticks fall on round
+years. With a series that starts in 1714:
+
+    field 1    ticks 1720 1730 ... 1800     (what art writes)
+    field 4    ticks 1710 1720 ... 1800     (the axis starts at the decade)
+    field 14   ticks 1700 1720 ... 1800
+    field 1805 ticks 0 200 ... 1800         (1805 years added: the port's value)
+
+The defect is the port's alone: it did not keep the analyst's value and wrote
+the last year of the sample in its place.
+
 ## Impact
 
 Any annual `.pre` run by the C program, and any `.inp` built from a `.pre`
@@ -69,8 +84,8 @@ reader of the port discarded the field.
 - `report.py`, both writers, echo `ts.annual_field`, as the C program does.
 - One value is not echoed: the last year of the sample, which is what 0.1.22
   and earlier wrote. It is read as 1, so loading and rewriting one of those
-  files repairs it. No file of the C program carries that value by design
-  (the forms are 1, or the starting year repeated).
+  files repairs it: nobody asks for an axis padded with as many years as
+  the last one.
 
 Only the port changes; the C program is the reference and is not touched.
 The likelihood never read the field.

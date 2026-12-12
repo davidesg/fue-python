@@ -4,7 +4,7 @@ In-repo bug tracker for **fue**.  One Markdown file per bug (`BUG-NNNN-slug.md`)
 
 New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  A fix commit references the id, e.g. `fix(forecast): BUG-0001 …`.
 
-**33 report(s), 1 open.**
+**34 report(s), 1 open.**
 
 | id | status | sev | component | title | fixed in |
 |----|--------|-----|-----------|-------|----------|
@@ -41,4 +41,5 @@ New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  
 | [BUG-0031](BUG-0031-la-pagina-del-informe-no-tiene-las-filas-de-fuf.md) | fixed | medium | report_forecast | The page of the forecast report has neither the rows nor the heads of fuf | unreleased (after 0.1.22) |
 | [BUG-0032](BUG-0032-el-camino-en-python-puro-evalua-la-verosimilitud-aproximada.md) | fixed | high | cast_us | The pure-Python path evaluates the approximate likelihood under eml | unreleased (after 0.1.22) |
 | [BUG-0033](BUG-0033-elf-scalar-no-da-la-verosimilitud-exacta-con-ma-estacional-cerca-de-1.md) | fixed | medium | elfvarma | elf_scalar does not give the exact likelihood with a seasonal MA near 1 | unreleased (after 0.1.22) |
+| [BUG-0034](BUG-0034-write-pre-anual-escribe-el-ultimo-ano-en-el-campo-de-desfase.md) | fixed | medium | inp-writer | write_pre writes the LAST year in the second field of an annual header, which fue (C) reads as the axis offset; every graph drawn from that file starts at year 0 | unreleased (after 0.1.22) |
 

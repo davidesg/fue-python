@@ -29,6 +29,12 @@ class TimeSeries:
         # como freq=1 —como el motor, que la estima con sper=1—, y la marca
         # permite reescribirla como tal (BUG-0018). Ver `numbering`.
         self._sin_fecha = False
+        # Annual series: the second field of the header of a .inp («nobs
+        # FIELD year name»): the number of years fue (C) adds before the
+        # first observation on the time axis of its graphs, so that the ticks
+        # can be made to fall on round years (4 with a series from 1714 starts
+        # the axis in 1710). art writes 1. The writers echo it (BUG-0034).
+        self.annual_field = 1
 
     # ── Convenience constructors ──────────────────────────────────────────
 

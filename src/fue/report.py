@@ -1161,7 +1161,9 @@ def write_pre(model, path):
     if ts.freq > 1:
         out += f" {ts.nobs} {begtime:2d} {begyear} {ts.name}\n"
     else:
-        outyear = begyear + ts.nobs - 1
+        # The second field is NOT a date: fue (C) reads it as the offset of
+        # the time axis of its graphs and writes it back as read (BUG-0034).
+        outyear = int(getattr(ts, "annual_field", 1))
         out += f" {ts.nobs} {outyear:2d} {begyear} {ts.name}\n"
 
     # ── Deterministic variables ───────────────────────────────────────────────
@@ -1337,7 +1339,9 @@ def write_fuf(model, horizon, sigma2, path=None):
     if ts.freq > 1:
         out += f" {ts.nobs} {begtime:2d} {begyear} {ts.name}\n"
     else:
-        outyear = begyear + ts.nobs - 1
+        # The second field is NOT a date: fue (C) reads it as the offset of
+        # the time axis of its graphs and writes it back as read (BUG-0034).
+        outyear = int(getattr(ts, "annual_field", 1))
         out += f" {ts.nobs} {outyear:2d} {begyear} {ts.name}\n"
 
     # ── Forecast horizon (fuf-only) ──────────────────────────────────────────

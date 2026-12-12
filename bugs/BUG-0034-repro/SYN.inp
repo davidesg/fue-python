@@ -1,0 +1,126 @@
+************************************************
+*        Input file for program DRVUS          *
+* Copyright (C) 1996 Jos? Alberto Mauricio     *
+************************************************
+
+** Frequency of time series: either 1(A), 4(Q) or 12(M):
+ 1
+** Number of observations and starting date of time series:
+ 92  1 1714 SYN
+** Number of deterministic variables (including seasonal components):
+ 0
+**Number and orders of regular AR operators:
+0
+** Number and orders of annual AR operators:
+0
+** Number and orders of regular MA operators:
+1 1
+**
+0.5 1
+** Number and orders of anual MA operators:
+0
+** Number and frequencies of regular AR(2) operators with fixed frequency:
+0
+** Number and frequencies of regular MA(2) operators with fixed frequency:
+0
+** Mean parameter (mu):
+0
+** Box-Cox lambda, regular differences and complete annual differences:
+0.00 1 0
+** Individual factors of the annual difference (from freq 0.0): 
+ 0
+** ACF/PACF bands (0 Automatic) and reescaling factor: 
+ 0.00 100.00
+** Time series (stochastic and non-standard deterministic variables): 
+222867.7536 
+360327.1234 
+319331.6609 
+339212.7181 
+313303.5092 
+321022.0982 
+336181.0407 
+337531.9567 
+303575.3918 
+348462.5042 
+358163.6736 
+339159.3916 
+307186.0280 
+284147.0279 
+260926.8333 
+293341.2243 
+272585.7812 
+318916.8574 
+261499.9689 
+311649.7824 
+296333.1514 
+271546.8093 
+331452.5695 
+313482.8348 
+348967.2702 
+387365.8789 
+384411.9052 
+344310.4121 
+367217.6977 
+421024.4793 
+355612.8884 
+404421.3109 
+376973.2994 
+355877.1357 
+339152.4140 
+300785.6988 
+313493.1415 
+338483.9049 
+244572.7766 
+267144.4167 
+283974.9032 
+263402.7633 
+303113.6308 
+253964.2032 
+299750.9834 
+320259.1845 
+319248.9659 
+277325.9210 
+380657.3865 
+321156.6218 
+352471.4607 
+292997.7358 
+283143.7106 
+315640.9394 
+248954.8174 
+294411.6451 
+368693.1661 
+261747.7268 
+278004.1275 
+321515.5681 
+285863.2295 
+330859.6884 
+318514.9052 
+244329.8813 
+187877.8815 
+218641.2200 
+254507.4121 
+208957.2896 
+266466.5742 
+191126.0343 
+236234.1186 
+218091.2972 
+216666.3800 
+206564.2956 
+191532.1788 
+197870.6961 
+168300.4452 
+208967.6734 
+163338.3488 
+194261.5416 
+158132.7462 
+139996.7117 
+169311.1516 
+169971.7059 
+166885.4448 
+215950.8207 
+168660.1108 
+205011.5609 
+200600.7271 
+252817.3743 
+189181.6900 
+193943.2291 

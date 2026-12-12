@@ -5,6 +5,15 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The annual header of a `.pre` is the one fue (C) writes (BUG-0034)
+
+`write_pre` and the fuf writer put the last year of the sample in the second
+field of an annual header. fue (C) reads that field as the offset of the time
+axis, and drew every graph of such a file from year 0. The writers now echo
+the field as read (1 in the files of art), as the C program does; a file that
+carries the last year is read as 1, so rewriting it repairs it. The
+estimation never read the field.
+
 ### elf in pure Python is exact with a slow seasonal MA (BUG-0033)
 
 `elf_scalar` dropped the wrong term in the recursion of H'H (one lag early, an

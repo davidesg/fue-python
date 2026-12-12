@@ -253,6 +253,7 @@ class _InpParser:
         self._skip_sep()
         obs_toks = self._next_data()
         nobs = int(obs_toks[0])
+        annual_field = 1
         if freq > 1:
             begtime = int(obs_toks[1])
             begyear = int(obs_toks[2])
@@ -285,6 +286,7 @@ class _InpParser:
                     f"cabecera anual sin año: {' '.join(obs_toks)!r}")
             if len(obs_toks) >= 4 and len(nums) >= 2:
                 begyear = nums[1]
+                annual_field = nums[0]
                 name    = obs_toks[3]
             else:
                 begyear = nums[-1]
@@ -556,6 +558,15 @@ class _InpParser:
         # freq=1 —así la trata el motor al estimar—, pero la marca se guarda
         # para que los escritores devuelvan `number` y no un año inventado.
         ts.numbering = numbering
+        # BUG-0034. The annual field is echoed by the writers, as fue (C)
+        # does. One value is not: the LAST year of the sample, which the
+        # writers of 0.1.22 and earlier put there and which makes the graphs
+        # of fue (C) start at year 0. It is read as 1, so that rewriting such
+        # a file repairs it.
+        if freq == 1 and not numbering:
+            if nobs > 1 and annual_field == begyear + nobs - 1:
+                annual_field = 1
+            ts.annual_field = annual_field
         model = Model(
             ts,
             ar=ar,           ar_free=ar_free if ar else None,

@@ -5,6 +5,25 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The equation of the model, and its LaTeX file (`fue.equation`)
+
+Port of fue C's builder of the equation (`engines/fue/src/equation.c`) and of
+the writer of its LaTeX file (`lib/equation/eqlatex.c`).
+`fue.equation.build(model)` gives the estimated model as lists of items
+(coefficients with their standard error, B, nabla, harmonics, interventions
+with their date), with the values in the units of the page: an omega and the
+mean divided by the scaling factor, sigma in per cent for a series in
+logarithms. `write_latex` gives the `.tex` of fue C byte for byte, in the 93
+runs of its battery (thirteen are vendored in `tests/data/equation`;
+`FUE_C_TESTS` runs them all). `as_dict` gives the same equation as plain
+data. The page itself (the graph, the typeset equation and the table of
+residuals) is not ported yet.
+
+The builder is born with fue C's BUG-0004 fixed (a delta and the omega of
+the next variable had each other's standard error) and follows fue C where
+it writes no regular AR part because the first coefficient of the first
+factor is fixed.
+
 ### The annual header of a `.pre` is the one fue (C) writes (BUG-0034)
 
 `write_pre` and the fuf writer put the last year of the sample in the second

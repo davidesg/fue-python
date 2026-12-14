@@ -1,6 +1,6 @@
 # The equation of fue C, as its battery has it
 
-Thirteen runs of the battery of fue C (atsw-gui, `engines/fue/tests`), chosen
+Fourteen runs of the battery of fue C (atsw-gui, `engines/fue/tests`), chosen
 to cover every branch of the writer of the equation:
 
 - `NAME.inp`: the input, from `tests/corpus/`;
@@ -16,6 +16,6 @@ to the folder `engines/fue/tests` of a checkout of atsw-gui it does so for
 every run of the battery.
 
 `DELTA_dos` is the case of fue C's BUG-0004 (the standard errors of a delta
-and of the omega of the next variable), from the fixed program; `RIPC.3.1`
-has the first regular AR coefficient fixed, where fue C writes no regular AR
-part at all.
+and of the omega of the next variable); `RIPC.3.1` and `R.2_2` have the first
+regular AR coefficient fixed, the case of its BUG-0005. The files are those
+of the program with both fixed.

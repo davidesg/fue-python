@@ -143,3 +143,21 @@ def test_every_run_of_the_battery_of_fue_c(rid, inp, args):
                        sigma2=float(re.search(r"^sigma2:\s+(\S+)", out, re.M).group(1)),
                        residuals=residuals, geom="geom" in args.split())
     assert eqn.write_latex(eq, inp) == golden
+
+
+def test_a_fixed_regular_ar_factor_is_written():
+    """fue C's BUG-0005: with the first phi of the first factor fixed the
+    equation had no regular AR part, and the mean had the standard error of
+    another parameter."""
+    e = ESTIMATES["RIPC.3.1"]
+    eq = _equation("RIPC.3.1")
+    coefs = [it for it in eq.item[eqn.EQ_ARR] if it.kind == eqn.EI_COEF]
+    assert eq.used[eqn.EQ_ARR] and [c.has_se for c in coefs] == [False, True, True]
+    assert coefs[0].value == pytest.approx(0.944444)
+    assert eq.item[eqn.EQ_MU][0].se == pytest.approx(e["std_errors"][-1] / 100.0)
+
+
+def test_a_factor_fixed_at_zero_is_the_number_one():
+    """The .inp writes a model with no AR part as an AR(1) fixed at 0."""
+    eq = _equation("syn_AR0FIX")
+    assert not eq.used[eqn.EQ_ARR] and eq.item[eqn.EQ_ARR] == []

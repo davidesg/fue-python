@@ -195,17 +195,24 @@ def _build_deterministic(eq, model, x, dev, npar):
 
 
 class _Cursor:
-    """Where the next free parameter is: `t` in the vector of estimates, `c`
-    in the standard errors AS FUE C READS THEM. They part only when fue C
-    skips the regular AR factors (see `build`)."""
+    """Where the next free parameter is, in the vector of estimates and in
+    that of their standard errors."""
     def __init__(self):
         self.t = self.c = 0
 
 
-def _build_factors(eq, part, x, dev, cur, factors, free_lists, lag):
+def _build_factors(eq, part, x, dev, cur, factors, free_lists, lag,
+                   skip_null=False):
     """(1 - phi B - phi B^2 ...) for each factor; lag is 1 for the regular
-    factors and the frequency of the series for the annual ones."""
+    factors and the frequency of the series for the annual ones. skip_null:
+    a factor whose coefficients are all fixed at zero is the number 1 (it is
+    how a model with no AR part is written in the .inp) and is not written."""
+    written = False
     for i, factor in enumerate(factors):
+        if skip_null and all(not _free(free_lists, i, j) and float(v) == 0.0
+                             for j, v in enumerate(factor)):
+            continue
+        written = True
         eq._add(part, EI_OPEN, bracket="(")
         eq._add(part, EI_TEXT, text="1")
         for j, v0 in enumerate(factor):
@@ -218,7 +225,8 @@ def _build_factors(eq, part, x, dev, cur, factors, free_lists, lag):
                     value=abs(v), has_se=est, se=se)
             eq._add(part, EI_B, a=(j + 1) * lag, b=int(lag > 1))
         eq._add(part, EI_CLOSE, bracket=")")
-    eq.used[part] = True
+    if written:
+        eq.used[part] = True
 
 
 def _build_fixed_factors(eq, part, x, dev, cur, factors, sper):
@@ -280,16 +288,13 @@ def build(model, params=None, std_errors=None, sigma2=None, residuals=None,
     if model.interventions:
         cur.t = cur.c = _build_deterministic(eq, model, x, dev, 0)
 
-    # fue 1.13.1 only wrote the regular AR factors when the first phi of the
-    # first factor was estimated, and fue C keeps it: with that phi fixed the
-    # equation has no regular AR part, and the standard errors that follow
-    # are read from where those factors' own would be (fue C, BUG-0005).
-    # The values are the right ones all the same, as in C.
-    if model.ar and _free(model.ar_free, 0, 0):
-        _build_factors(eq, EQ_ARR, x, dev, cur, model.ar, model.ar_free, 1)
-    else:
-        cur.t += sum(1 for i, f in enumerate(model.ar) for j in range(len(f))
-                     if _free(model.ar_free, i, j))
+    # Every regular AR factor is written, fixed or estimated, save the one
+    # that is the number 1. fue 1.13.1 wrote them only when the first phi of
+    # the first factor was estimated, and then read the standard errors that
+    # follow from the wrong place (fue C, BUG-0005).
+    if model.ar:
+        _build_factors(eq, EQ_ARR, x, dev, cur, model.ar, model.ar_free, 1,
+                       skip_null=True)
     if model.ar_s:
         _build_factors(eq, EQ_ARA, x, dev, cur, model.ar_s, model.ar_s_free, eq.freq)
     if model.ma:

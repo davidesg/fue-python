@@ -14,15 +14,15 @@ the writer of its LaTeX file (`lib/equation/eqlatex.c`).
 with their date), with the values in the units of the page: an omega and the
 mean divided by the scaling factor, sigma in per cent for a series in
 logarithms. `write_latex` gives the `.tex` of fue C byte for byte, in the 93
-runs of its battery (thirteen are vendored in `tests/data/equation`;
+runs of its battery (fourteen are vendored in `tests/data/equation`;
 `FUE_C_TESTS` runs them all). `as_dict` gives the same equation as plain
 data. The page itself (the graph, the typeset equation and the table of
 residuals) is not ported yet.
 
-The builder is born with fue C's BUG-0004 fixed (a delta and the omega of
-the next variable had each other's standard error) and follows fue C where
-it writes no regular AR part because the first coefficient of the first
-factor is fixed.
+The builder is born with the two fixes that porting it brought to fue C: a
+delta and the omega of the next variable had each other's standard error
+(fue C's BUG-0004), and with the first coefficient of the first regular AR
+factor fixed the equation had no regular AR part (BUG-0005).
 
 ### The annual header of a `.pre` is the one fue (C) writes (BUG-0034)
 

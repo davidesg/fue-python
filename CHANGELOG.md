@@ -15,6 +15,11 @@ fue gives it the equation, the residuals in the units of the equation and
 the count of ARMA parameters. `write_page(model, stem)` writes it as PDF and
 PNG, and the equation as plain data in `stem.json`.
 
+`fue-py NAME` now writes the whole report of fue C from its `.inp`: besides
+`NAME.out` and `NAME.pre`, the equation in LaTeX (`NAME.tex`, which it used
+to skip) and the page (`NAME.pdf`, `NAME.png`) with its coefficients as data
+(`NAME.json`). Without pyfug the page is skipped with a notice.
+
 ### The equation of the model, and its LaTeX file (`fue.equation`)
 
 Port of fue C's builder of the equation (`engines/fue/src/equation.c`) and of

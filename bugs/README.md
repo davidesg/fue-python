@@ -42,4 +42,5 @@ New report: `fue-bug new` (or copy `TEMPLATE.md`).  Validate: `fue-bug check`.  
 | [BUG-0032](BUG-0032-el-camino-en-python-puro-evalua-la-verosimilitud-aproximada.md) | fixed | high | cast_us | The pure-Python path evaluates the approximate likelihood under eml | unreleased (after 0.1.22) |
 | [BUG-0033](BUG-0033-elf-scalar-no-da-la-verosimilitud-exacta-con-ma-estacional-cerca-de-1.md) | fixed | medium | elfvarma | elf_scalar does not give the exact likelihood with a seasonal MA near 1 | unreleased (after 0.1.22) |
 | [BUG-0034](BUG-0034-write-pre-anual-escribe-el-ultimo-ano-en-el-campo-de-desfase.md) | fixed | medium | inp-writer | write_pre writes the LAST year in the second field of an annual header, which fue (C) reads as the axis offset; every graph drawn from that file starts at year 0 | unreleased (after 0.1.22) |
+| [BUG-0035](BUG-0035-errores-tipicos-distintos-de-fue-c-en-el-mismo-optimo.md) | open | medium | engine | from the same .inp, fue (Python) and fue C reach the same optimum and report standard errors up to a third apart | |
 

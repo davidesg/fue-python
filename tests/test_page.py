@@ -58,3 +58,19 @@ def test_a_model_that_is_not_fitted_has_no_page():
         m = fue.load(str(DATA / "DELTA_dos.inp"))[1]
     with pytest.raises(Exception):
         page.model_page(m)
+
+
+def test_the_command_line_writes_the_whole_report(tmp_path, capsys):
+    """`fue-py NAME` estimates NAME.inp and writes what fue C writes: the
+    record, the optimum, the equation in LaTeX (byte for byte) and the page."""
+    import shutil
+    from fue import cli
+    shutil.copy(DATA / "DELTA_dos.inp", tmp_path / "DELTA_dos.inp")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        cli.main([str(tmp_path / "DELTA_dos")])
+    out = capsys.readouterr().out
+    for ext in ("out", "pre", "tex", "pdf", "png", "json"):
+        assert (tmp_path / f"DELTA_dos.{ext}").stat().st_size > 300, ext
+        assert f"DELTA_dos.{ext}" in out
+    assert (tmp_path / "DELTA_dos.tex").read_bytes() == (DATA / "DELTA_dos.tex").read_bytes()

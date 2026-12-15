@@ -10,7 +10,14 @@ where «model» is the base name of the .inp file (extension optional).
 Produces:
     model.out   — estimation report (ASCII)
     model.pre   — pre-estimation file with estimated parameters as initials
-    model.tex   — LaTeX report (not yet implemented; skipped with a warning)
+    model.tex   — the equation in LaTeX, as fue C writes it
+    model.pdf   — the page of the model: residuals with acf and pacf, the
+    model.png     equation and the outliers, as fue C draws it (needs pyfug
+                  2.2 or later; skipped with a notice without it)
+    model.json  — the coefficients of the page, as data
+
+The estimation is always that of the `.inp`, from its starting values: the
+`.out` is its record and the `.pre` its optimum (docs/FILE_CONTRACT.md).
 
 With -f [N]:
     forecast_model.inp  — forecast .inp file (same format as .pre, horizon N)
@@ -153,6 +160,16 @@ def main(argv=None):
         model.write_pre(pre_path)
     print(f"Written: {pre_path}")
 
-    # LaTeX (.tex) — not yet implemented
+    # The equation in LaTeX and the page of the model, as fue C
+    from . import equation, page
     tex_path = base + ".tex"
-    print(f"Skipped: {tex_path}  (LaTeX output not yet implemented)")
+    with open(tex_path, "w", encoding="latin-1", errors="replace") as fh:
+        fh.write(equation.write_latex(equation.build(model), namepart))
+    print(f"Written: {tex_path}")
+    try:
+        paths = page.write_page(model, base)
+    except ImportError as exc:
+        print(f"Skipped: {base}.pdf  ({exc})")
+    else:
+        for ext in ("pdf", "png", "json"):
+            print(f"Written: {paths[ext]}")

@@ -1,0 +1,45 @@
+
+\documentclass[12pt,a4paper,landscape]{article}
+\usepackage[latin1]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{lscape}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\est}[2]{\begin{array}[t]{c}
+\hspace{-.125in}#1\hspace{-.125in}\vspace{-.13in}\\ 
+\hspace{-.125in}#2\hspace{-.125in}
+\end{array}}
+\linespread{1.6}
+\newcommand{\deter}{\ln \mathsf{lnPU_{t}} =
+-     \est{\mathsf{0.0057}}{\mathsf{(0.0018)}}\cos\frac{\pi}{\mathsf{6}}t
+-     \est{\mathsf{0.0016}}{\mathsf{(0.0018)}}\sin\frac{\pi}{\mathsf{6}}t
+-     \est{\mathsf{0.0018}}{\mathsf{(0.0005)}}\cos\frac{\pi}{\mathsf{3}}t
+-     \est{\mathsf{0.00082}}{(\mathsf{0.00049})}\sin\frac{\pi}{\mathsf{3}}t
+-     \est{\mathsf{0.00093}}{(\mathsf{0.00024})}\cos\frac{\pi}{\mathsf{2}}t
++     \est{\mathsf{0.000056}}{(\mathsf{0.000247})}\sin\frac{\pi}{\mathsf{2} }t
++     \est{\mathsf{0.000057}}{(\mathsf{0.000164})}\cos\frac{\mathsf{2}\pi}{\mathsf{3}}t
++     \est{\mathsf{0.00034}}{(\mathsf{0.00016})}\sin\frac{\mathsf{2}\pi}{\mathsf{3}}t
+-     \est{\mathsf{0.00038}}{(\mathsf{0.00013})}\cos\frac{\mathsf{5}\pi}{\mathsf{6}}t
+-     \est{\mathsf{0.000063}}{(\mathsf{0.000132})}\sin\frac{\mathsf{5}\pi}{\mathsf{6}}t
+-     \est{\mathsf{0.00022}}{(\mathsf{0.00009})}(\mathsf{-1})^{t}
++ \mathsf{N_t}}
+\newcommand{\nrdiff}{\nabla^{\mathsf{ 2}}}
+\newcommand{\ifadf}{ }
+\begin{document}
+\begin{flushleft}
+\thispagestyle{empty}
+\includegraphics[scale=1]{APU.1.eps}
+\begin{footnotesize}
+$\deter$ \\ 
+ $ \nrdiff 
+\ifadf \mathsf{N_t} 
+ = \mathsf{APU.1_{t}} ; \quad 
+\hat{\sigma}_{\mathsf{APU.1}}=  \mathsf{ 0.37 } \%  $ 
+\input {PU.1_res}
+\end{footnotesize}
+\end{flushleft}
+\end{document}

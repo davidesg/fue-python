@@ -5,6 +5,16 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### The page of a model (`fue.page`)
+
+`fue.page.model_page(model)` gives the page fue C draws for a fitted model,
+as a matplotlib figure: the graph of the residuals with their acf and pacf,
+the equation and the table of the outliers. It is drawn by pyfug
+(`pyfug.graphics.eqpage`, the port of fue C's page, pyfug 2.2 or later);
+fue gives it the equation, the residuals in the units of the equation and
+the count of ARMA parameters. `write_page(model, stem)` writes it as PDF and
+PNG, and the equation as plain data in `stem.json`.
+
 ### The equation of the model, and its LaTeX file (`fue.equation`)
 
 Port of fue C's builder of the equation (`engines/fue/src/equation.c`) and of

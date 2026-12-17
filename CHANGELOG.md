@@ -5,6 +5,22 @@ transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
 ## Unreleased
 
+### Known: the standard errors of some models differ from fue C's (BUG-0035, open)
+
+From the same `.inp`, the port and fue C stop at the same optimum (estimates
+within 2e-5, the same likelihood to 2e-8) and on some models report standard
+errors up to a third apart: those with MA factors of fixed frequency close to
+the unit circle and several steps a few months apart, where the search takes
+about 150 iterations. Both compute the covariance from `fdhess` at the point
+where they stop, and a displacement of 2e-5 in the optimum moves those
+standard errors that much. The AR coefficients and the mean agree to 1 % or
+better, and in models without such factors the two programs agree to the last
+printed digit. It is not yet known whether the finite-difference Hessian is
+that noisy in those directions or the two programs compute it differently.
+Until it is studied, the record of reference for those models is fue C's; a
+sheet drawn with the port (`fue.page`, `fue-py`) carries the port's standard
+errors. The report and its repro are in `bugs/BUG-0035-*`.
+
 ### The page of a model (`fue.page`)
 
 `fue.page.model_page(model)` gives the page fue C draws for a fitted model,

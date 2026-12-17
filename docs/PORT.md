@@ -205,7 +205,7 @@ cannot be reused; a bad release is fixed by publishing the next one. Which is wh
 the battery is green *before* the tag, not after.
 
 The suite-wide procedure — the other four packages, their tag prefixes, the
-Pages sites and what to check afterwards — is in `atsw-suite/RELEASING.md`.
+Pages sites and what to check afterwards — is in art-python's `docs/PUBLISHING.md`.
 
 ## 9. What is missing
 

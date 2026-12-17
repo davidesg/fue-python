@@ -66,6 +66,7 @@ def test_full_lists_every_forecast():
 
 
 def test_the_heads_are_fufs(tmp_path):
+    pytest.importorskip("jinja2")          # the page is fue[report]
     _, (_, _, _, meta), (m, fr) = _pagina("FR_CPI.fuf")
     assert meta["group_label"] == "LOG RATE OF CHANGE" and meta["diff1_label"] == "MONT"
     html = pathlib.Path(write_forecast_report(

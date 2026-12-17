@@ -3,7 +3,7 @@
 Exact maximum-likelihood estimation of univariate time series (ARMAX with
 transfer functions). Semantic-ish versioning; see `bugs/` for the full reports.
 
-## Unreleased
+## 0.1.23 — unreleased
 
 ### Known: the standard errors of some models differ from fue C's (BUG-0035, open)
 
